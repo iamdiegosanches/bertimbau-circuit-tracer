@@ -23,6 +23,7 @@ if ! $PY -c "import json,sys; m=json.load(open('docs/data/metrics.json')); sys.e
   exit 1
 fi
 step "exemplos de maior ativação" $PY -u scripts/feature_examples.py --ckpt $CLT
+step "frequência das features" $PY -u scripts/feature_frequency.py --ckpt $CLT
 step "intervenções" $PY -u scripts/intervention_experiment.py --ckpt $CLT --device cuda
 step "grafos do site (CPU, para medir o tempo sem GPU)" env CUDA_VISIBLE_DEVICES= $PY -u scripts/build_site.py --ckpt $CLT
 step "mídia do README" $PY -u scripts/make_media.py

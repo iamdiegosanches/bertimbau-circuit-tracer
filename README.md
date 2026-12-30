@@ -29,7 +29,7 @@ graph.save_html("paris.html")   # abre sem servidor e sem internet
 1. **Transcoder.** O BERT é post-LN: em cada camada, `h = LN1(x + Attn(x))`, `m = MLP(h)` e `y = LN2(h + m)`. O transcoder lê `h` e reconstrói `m` com features esparsas (TopK). No CLT, a feature da camada `s` escreve em toda camada `l >= s`; no PLT de comparação, só na própria camada.
 2. **Modelo de substituição local.** Para uma frase, cada MLP vira `reconstrução + erro`, e os padrões de atenção e os denominadores dos LayerNorms ficam congelados. Com isso, a pré-ativação de cada feature é uma função afim das fontes.
 3. **Grafo.** Os nós são os embeddings de token, as features ativas, os erros e a saída. A aresta é `valor da fonte × gradiente da pré-ativação do alvo`. A soma das arestas mais os biases fecha com o valor do alvo, e os testes conferem isso.
-4. **Poda e visualização.** Ficam os nós e as arestas que concentram a maior parte da influência sobre a previsão. A parte que passa por nós de erro aparece na tela.
+4. **Poda e visualização.** Para caber na tela, o desenho fica com no máximo 70 nós e 300 arestas, os de maior influência sobre a previsão. Isso é uma parte pequena do grafo: a fração coberta aparece junto de cada grafo e na seção de métricas, assim como a parte que passa por nós de erro.
 
 O nó de saída é a projeção do último estado oculto no `[MASK]` sobre o gradiente do logit centrado da palavra-alvo. A cabeça de previsão do BERT tem `dense + GELU + LayerNorm` e não é linear, então essa direção é uma aproximação local, e o valor da projeção não é o logit.
 
@@ -41,9 +41,9 @@ O nó de saída é a projeção do último estado oculto no `[MASK]` sobre o gra
 <p align="center"><em>Clicar em uma palavra destaca os caminhos que saem dela; clicar em uma feature mostra onde ela ativou e em que textos mais ativa.</em></p>
 
 <p align="center">
-  <img src="assets/intervencao.gif" alt="Animação com três barras da probabilidade da palavra prevista: antes, depois de desligar as features mais influentes e depois de desligar a mesma quantidade de features sorteadas." width="800">
+  <img src="assets/intervencao.gif" alt="Animação com três barras da probabilidade da palavra prevista: antes, depois de desligar as features mais influentes, as mais a favor (com e sem as features frequentes) e a mesma quantidade de features sorteadas de força parecida." width="800">
 </p>
-<p align="center"><em>O teste: desligar as features mais influentes no BERTimbau original, ao lado do controle sorteado.</em></p>
+<p align="center"><em>O teste: desligar no BERTimbau original as features apontadas pelo grafo, ao lado de um controle sorteado de força parecida.</em></p>
 
 - **Grafo de uma frase:** `tracer.attribute(texto, target=...)` devolve o grafo; `graph.save_html(...)` gera a página.
 - **Modo construção:** `python -m bertimbau_circuits.app --checkpoint <pasta ou repo>` abre um app local em que você digita a frase e assiste ao grafo ser montado. A animação reproduz um grafo já calculado.
@@ -103,15 +103,24 @@ O CLT tem 3.7 vezes mais parâmetros que o PLT (425 M contra 113 M): a comparaç
 
 Medido em 16697 posições de `[MASK]` de 300 documentos de validação.
 
-**Intervenções** (`scripts/intervention_experiment.py`, seed 0, 26 frases, 20 sorteios por frase):
+**Intervenções** (`scripts/intervention_experiment.py`, seed 0, 26 frases, 20 sorteios por frase e por controle). Variação média do logit da palavra prevista ao desligar 10 features no modelo original:
 
-| Desligando 10 features no modelo original | Variação média do logit | Probabilidade média depois |
-|---|---|---|
-| As 10 de maior influência no grafo | -2.51 | 27.2% |
-| As 10 que o grafo aponta como mais a favor da palavra | -6.81 | 11.8% |
-| 10 features ativas sorteadas | -0.01 | 62.0% |
+| O que se desliga | Variação média do logit | Probabilidade média depois | Frases em que o logit caiu | Caiu mais que todos os sorteios de força parecida |
+|---|---|---|---|---|
+| As 10 de maior influência (sem sinal) | -2.51 | 27.2% | 17 de 26 | 15 de 26 |
+| As 10 mais a favor da palavra | -6.81 | 11.8% | 26 de 26 | 26 de 26 |
+| As 10 de maior influência, fora as features frequentes | -1.58 | 37.8% | 19 de 26 | 15 de 26 |
+| As 10 mais a favor, fora as features frequentes | -4.30 | 19.7% | 26 de 26 | 25 de 26 |
+| Controle: 10 sorteadas de força parecida | -0.10 | 61.1% | | |
+| Controle: 10 sorteadas ao acaso | -0.01 | 62.0% | | |
 
-Antes da intervenção, a probabilidade média da palavra prevista era 62.0%. Em 16 das 26 frases, desligar as 10 mais influentes derrubou o logit mais do que todos os sorteios; em 13, a palavra prevista mudou. A influência não tem sinal: desligar as 10 mais influentes baixou o logit em 17 frases e subiu nas demais; desligar as 10 mais a favor baixou em 26. As frases em que isso não aconteceu estão no site, na seção “Quanto confiar”.
+Antes da intervenção, a probabilidade média da palavra prevista era 62.0%. Três cuidados na leitura:
+
+- **A influência não tem sinal.** Entre as 10 mais influentes há features que empurram contra a palavra; por isso o logit só caiu em 17 das 26 frases. As frases em que o teste falhou estão no site, na seção “Quanto confiar”.
+- **Features frequentes.** 300 das 73728 features ficam ativas em mais de 10% dos tokens (medido em 2.0 milhões de tokens por `scripts/feature_frequency.py`). Em média, 3.1 das 10 mais influentes de cada frase são dessas, e elas concentram 12% da influência das features. Sem elas o efeito diminui, mas continua bem acima do controle.
+- **Controle.** Sortear features ao acaso é um controle fraco, porque a maioria escreve pouco. O controle de força parecida sorteia, para cada feature desligada, uma entre as 10 de ativação × norma do decoder mais próxima (em média, 90% da força das desligadas).
+
+**Quanto do grafo aparece no desenho:** nas 5 frases de demonstração, os nós desenhados cobrem de 26% a 32% da influência das features e dos erros (teto de 70 nós).
 
 **Nós de erro:** nas mesmas 26 frases, a fração da influência sobre a previsão que passa por nós de erro vai de 9% a 13%, com mediana de 12%. Essa parte do grafo não está explicada por features.
 <!-- METRICAS:FIM -->
@@ -138,6 +147,8 @@ As configs estão em `configs/`. A mídia exige Playwright (`pip install playwri
 - **Os padrões de atenção entram como dados.** O grafo não diz por que o modelo prestou atenção em uma palavra (a atribuição pelo circuito QK ficou fora desta versão).
 - **A saída é uma aproximação local** da cabeça de previsão, como descrito acima. Como essa cabeça normaliza a entrada, a projeção total fica perto de zero e os biases compensam boa parte das outras parcelas; o que se lê no grafo é a parcela de cada fonte.
 - **`[CLS]` e `[SEP]` são casos à parte.** Neles a saída das MLPs tem norma até cem vezes maior que nos outros tokens. A loss do treino limita o peso desses tokens, e o FVU é reportado com e sem eles.
+- **Poucas features genéricas aparecem em quase todo grafo.** Algumas features ficam ativas em quase todos os tokens (uma delas, na camada 0, entra entre as mais influentes de todas as frases testadas). Elas respondem por parte do efeito das intervenções sem dizer nada sobre a frase; por isso o experimento também é reportado sem elas.
+- **O desenho mostra uma parte pequena do grafo.** Os nós que cabem na tela cobrem perto de um terço da influência; o resto está espalhado por milhares de features fracas.
 - **Sem rótulos automáticos.** O significado de uma feature é lido, por quem olha, nos exemplos de maior ativação.
 - Só o BERTimbau base, sem fine-tuning.
 

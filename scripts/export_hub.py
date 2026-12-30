@@ -13,7 +13,7 @@ import os
 import shutil
 from pathlib import Path
 
-FILES = ["config.json", "transcoder.safetensors", "examples.safetensors"]
+FILES = ["config.json", "transcoder.safetensors", "examples.safetensors", "feature_freq.safetensors"]
 
 
 def link(src: Path, dst: Path) -> None:
@@ -40,10 +40,13 @@ def card(M: dict, I: dict | None, has_plt: bool, repo: str = "<este repositório
     if I:
         n = sorted(I["resumo"], key=int)[-1]
         s = I["resumo"][n]
+        st, sf, se = s["top"], s["a_favor"], s["a_favor_especificas"]
+        fq = I["frequentes"]
         inter = (
             f"\n## Intervenções\n\nEm {I['n_frases']} frases, desligar no BERTimbau original as {n} features de maior influência no grafo mudou o logit da palavra prevista em "
-            f"{s['delta_logit_top_media']:+.2f}, em média; desligar {n} features ativas sorteadas mudou em {s['delta_logit_sorteio_media']:+.2f}. "
-            f"Em {s['frases_em_que_top_caiu_mais_que_todos_os_sorteios']} das {I['n_frases']} frases a queda foi maior do que em todos os {I['sorteios_por_frase']} sorteios.\n"
+            f"{st['delta_logit_media']:+.2f}, em média; as {n} mais a favor da palavra, em {sf['delta_logit_media']:+.2f}. O controle, {n} features sorteadas de força parecida, mudou em {st['pareado_delta_logit_media']:+.2f}. "
+            f"{fq['n_features_frequentes']} das {fq['n_features']} features ficam ativas em mais de {fq['limiar'] * 100:.0f}% dos tokens e entram em quase todo grafo; sem elas, as {n} mais a favor mudam o logit em {se['delta_logit_media']:+.2f} "
+            f"(queda maior que todos os {I['sorteios_por_frase']} sorteios de força parecida em {se['frases_em_que_caiu_mais_que_todos_os_pareados']} das {I['n_frases']} frases).\n"
         )
     return f"""---
 license: mit
@@ -91,6 +94,7 @@ KL e concordância: todas as MLPs trocadas ao mesmo tempo, sem nós de erro. O F
 - CLTs podem aprender circuitos infiéis ao modelo original: uma feature pode escrever em camadas distantes de um jeito que o modelo não faz. Por isso há um PLT para comparar e intervenções no modelo original.
 - O grafo descreve um modelo substituto local (atenção e LayerNorms congelados para a frase), e não o BERTimbau.
 - A parte da previsão que passa por nós de erro não está explicada por features.
+- Poucas features muito frequentes aparecem em quase todo grafo e respondem por parte do efeito das intervenções.
 - As features não têm rótulo automático.
 
 ## Créditos e licenças

@@ -24,6 +24,8 @@ def metrics(M: dict, I: dict, G: dict) -> str:
     s = I["resumo"][n]
     errs = sorted(r["influencia_erros"] for r in I["frases"])
     med = errs[len(errs) // 2] if len(errs) % 2 else (errs[len(errs) // 2 - 1] + errs[len(errs) // 2]) / 2
+    FQ = I["frequentes"]
+    cov = [f["resumo"]["cobertura_nos"] for f in G["frases"]]
     clt = M["modelos"]["CLT"]
     cfg = clt.get("config_treino") or {}
     out = [
@@ -37,15 +39,23 @@ def metrics(M: dict, I: dict, G: dict) -> str:
         "",
         md,
         "",
-        f"**Intervenções** (`scripts/intervention_experiment.py`, seed {I['seed']}, {I['n_frases']} frases, {I['sorteios_por_frase']} sorteios por frase):",
+        f"**Intervenções** (`scripts/intervention_experiment.py`, seed {I['seed']}, {I['n_frases']} frases, {I['sorteios_por_frase']} sorteios por frase e por controle). Variação média do logit da palavra prevista ao desligar {n} features no modelo original:",
         "",
-        f"| Desligando {n} features no modelo original | Variação média do logit | Probabilidade média depois |",
-        "|---|---|---|",
-        f"| As {n} de maior influência no grafo | {s['delta_logit_top_media']:+.2f} | {s['prob_depois_top_media'] * 100:.1f}% |",
-        f"| As {n} que o grafo aponta como mais a favor da palavra | {s['delta_logit_a_favor_media']:+.2f} | {s['prob_depois_a_favor_media'] * 100:.1f}% |",
-        f"| {n} features ativas sorteadas | {s['delta_logit_sorteio_media']:+.2f} | {s['prob_depois_sorteio_media'] * 100:.1f}% |",
+        "| O que se desliga | Variação média do logit | Probabilidade média depois | Frases em que o logit caiu | Caiu mais que todos os sorteios de força parecida |",
+        "|---|---|---|---|---|",
+        *[f"| {label} | {s[k]['delta_logit_media']:+.2f} | {s[k]['prob_depois_media'] * 100:.1f}% | {s[k]['frases_em_que_o_logit_caiu']} de {I['n_frases']} | {s[k]['frases_em_que_caiu_mais_que_todos_os_pareados']} de {I['n_frases']} |" for k, label in (
+            ("top", f"As {n} de maior influência (sem sinal)"), ("a_favor", f"As {n} mais a favor da palavra"),
+            ("top_especificas", f"As {n} de maior influência, fora as features frequentes"), ("a_favor_especificas", f"As {n} mais a favor, fora as features frequentes"))],
+        f"| Controle: {n} sorteadas de força parecida | {s['top']['pareado_delta_logit_media']:+.2f} | {s['top']['pareado_prob_depois_media'] * 100:.1f}% | | |",
+        f"| Controle: {n} sorteadas ao acaso | {s['top']['sorteio_delta_logit_media']:+.2f} | {s['prob_depois_sorteio_media'] * 100:.1f}% | | |",
         "",
-        f"Antes da intervenção, a probabilidade média da palavra prevista era {s['prob_antes_media'] * 100:.1f}%. Em {s['frases_em_que_top_caiu_mais_que_todos_os_sorteios']} das {I['n_frases']} frases, desligar as {n} mais influentes derrubou o logit mais do que todos os sorteios; em {s['frases_em_que_a_previsao_mudou_top']}, a palavra prevista mudou. A influência não tem sinal: desligar as {n} mais influentes baixou o logit em {s['frases_em_que_top_derrubou_o_logit']} frases e subiu nas demais; desligar as {n} mais a favor baixou em {s['frases_em_que_a_favor_derrubou_o_logit']}. As frases em que isso não aconteceu estão no site, na seção “Quanto confiar”.",
+        f"Antes da intervenção, a probabilidade média da palavra prevista era {s['prob_antes_media'] * 100:.1f}%. Três cuidados na leitura:",
+        "",
+        f"- **A influência não tem sinal.** Entre as {n} mais influentes há features que empurram contra a palavra; por isso o logit só caiu em {s['top']['frases_em_que_o_logit_caiu']} das {I['n_frases']} frases. As frases em que o teste falhou estão no site, na seção “Quanto confiar”.",
+        f"- **Features frequentes.** {FQ['n_features_frequentes']} das {FQ['n_features']} features ficam ativas em mais de {FQ['limiar'] * 100:.0f}% dos tokens (medido em {FQ['tokens_medidos'] / 1e6:.1f} milhões de tokens por `scripts/feature_frequency.py`). Em média, {s['top']['frequentes_por_frase_media']:.1f} das {n} mais influentes de cada frase são dessas, e elas concentram {FQ['fracao_da_influencia_media'] * 100:.0f}% da influência das features. Sem elas o efeito diminui, mas continua bem acima do controle.",
+        f"- **Controle.** Sortear features ao acaso é um controle fraco, porque a maioria escreve pouco. O controle de força parecida sorteia, para cada feature desligada, uma entre as {I['vizinhas_do_pareado']} de ativação × norma do decoder mais próxima (em média, {s['top']['pareado_razao_de_forca_media'] * 100:.0f}% da força das desligadas).",
+        "",
+        f"**Quanto do grafo aparece no desenho:** nas {len(G['frases'])} frases de demonstração, os nós desenhados cobrem de {min(cov) * 100:.0f}% a {max(cov) * 100:.0f}% da influência das features e dos erros (teto de {G['frases'][0]['resumo']['teto_nos']} nós).",
         "",
         f"**Nós de erro:** nas mesmas {I['n_frases']} frases, a fração da influência sobre a previsão que passa por nós de erro vai de {errs[0] * 100:.0f}% a {errs[-1] * 100:.0f}%, com mediana de {med * 100:.0f}%. Essa parte do grafo não está explicada por features.",
     ]

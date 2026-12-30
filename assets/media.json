@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-30 08:56:22",
+  "gerado_em": "2026-12-30 11:06:50",
   "config": {
     "checkpoint": "runs/base/ckpt",
     "seed": 0,
@@ -17,7 +17,7 @@
       "arquivo": "hero.gif",
       "quadros": 115,
       "segundos": 11.5,
-      "MB": 0.58
+      "MB": 0.59
     },
     {
       "arquivo": "texto.gif",
@@ -27,9 +27,9 @@
     },
     {
       "arquivo": "intervencao.gif",
-      "quadros": 99,
-      "segundos": 9.9,
-      "MB": 0.06
+      "quadros": 108,
+      "segundos": 10.8,
+      "MB": 0.07
     },
     {
       "arquivo": "clt.gif",

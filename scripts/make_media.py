@@ -160,13 +160,14 @@ def make_intervencao(ctx, cfg, G, I, out: Path) -> dict:
     d = row["por_n"][n]
     pct = lambda x: f"{100 * x:.1f}%".replace(".", ",")  # noqa: E731
     bars = [("antes", d["top"]["prob_antes"], "#9887ef", ""), (f"sem as {n} features mais influentes", d["top"]["prob_depois"], "#00a888", ""),
-            (f"sem {n} features sorteadas (média de {I['sorteios_por_frase']} sorteios)", d["sorteio"]["prob_depois_media"], "", "hollow")]
+            (f"sem as {n} mais a favor, fora as frequentes", d["a_favor_especificas"]["prob_depois"], "#e76624", ""),
+            (f"sem {n} sorteadas de força parecida (média de {I['sorteios_por_frase']} sorteios)", d["top"]["pareado"]["prob_depois_media"], "", "hollow")]
     rows = "".join(f'<div class="linha" id="l{i}"><span class="nome">{name}</span><span class="trilho"><i class="{cls}" style="background-color:{color}" data-w="{100 * v:.1f}"></i></span><span class="v">{pct(v)}</span></div>' for i, (name, v, color, cls) in enumerate(bars))
     after = ", ".join(f"{t} ({pct(p)})" for t, p in d["top"]["top_depois"][:3])
     html = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><style>{MEDIA_CSS.replace('W_PX', str(cfg['largura']) + 'px')}
 .frase {{ font-size: 26px; margin: 6px 0 4px; }} .frase b {{ color: #9887ef; }}
 .sub {{ color: #a2a6ad; font-size: 15px; margin: 0 0 22px; }}
-.linha {{ display: grid; grid-template-columns: 300px 1fr 74px; gap: 14px; align-items: center; margin: 14px 0; font-size: 17px; opacity: 0; transition: opacity .4s; }}
+.linha {{ display: grid; grid-template-columns: 330px 1fr 74px; gap: 14px; align-items: center; margin: 14px 0; font-size: 17px; opacity: 0; transition: opacity .4s; }}
 .linha.on {{ opacity: 1; }} .trilho {{ height: 26px; }}
 .trilho i {{ display: block; height: 100%; width: 0; border-radius: 0 6px 6px 0; transition: width .8s ease; min-width: 2px; }}
 .trilho i.hollow {{ background: repeating-linear-gradient(135deg, #a2a6ad 0 2px, transparent 2px 7px); outline: 2px solid #a2a6ad; outline-offset: -2px; }}
@@ -183,10 +184,10 @@ def make_intervencao(ctx, cfg, G, I, out: Path) -> dict:
     page.wait_for_timeout(500)
     rec = Recorder(page, "#palco", cfg["fps"])
     rec.run(0.6)
-    for i in range(3):
+    for i in range(4):
         page.evaluate(f"mostra({i})")
-        rec.run(1.3)
-        rec.hold(0.8)
+        rec.run(1.1)
+        rec.hold(0.7)
     page.evaluate('document.getElementById("dep").classList.add("on")')
     rec.run(0.6)
     rec.hold(2.4)
