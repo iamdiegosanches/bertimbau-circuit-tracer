@@ -197,7 +197,7 @@ def make_intervencao(ctx, cfg, G, I, out: Path) -> dict:
 def make_clt(ctx, cfg, base_url: str, out: Path) -> dict:
     page = ctx.new_page()
     page.set_viewport_size({"width": cfg["largura"] + 80, "height": 900})
-    page.goto(base_url)
+    page.goto(base_url + "?lang=pt")  # a mídia do README é em português
     page.wait_for_selector("body[data-pronto]", timeout=20000)
     page.add_style_tag(content=f"#clt figure.card {{ background: {BG} !important; border: 0 !important; border-radius: 0 !important; width: {cfg['largura']}px; }} #clt-replay {{ display: none; }} html {{ scroll-behavior: auto !important; }}")
     page.evaluate("document.documentElement.dataset.theme = 'dark'; document.querySelector('#clt figure').scrollIntoView(); window.dispatchEvent(new Event('resize'))")
@@ -215,7 +215,7 @@ def make_metricas(browser, base_url: str, out_dir: Path) -> list[dict]:
     for name, scheme in (("metricas-claro.png", "light"), ("metricas-escuro.png", "dark")):
         ctx = browser.new_context(viewport={"width": 1180, "height": 900}, color_scheme=scheme, reduced_motion="reduce", device_scale_factor=2)
         page = ctx.new_page()
-        page.goto(base_url)
+        page.goto(base_url + "?lang=pt")  # a mídia do README é em português
         page.wait_for_selector("body[data-pronto]", timeout=20000)
         page.add_style_tag(content="details.tbl { display: none; } #confiar .grid2 { padding: 16px; background: var(--bg); }")
         page.locator("#confiar .grid2").first.screenshot(path=str(out_dir / name))

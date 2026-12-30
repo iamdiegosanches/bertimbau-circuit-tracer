@@ -14,7 +14,7 @@
 ```python
 from bertimbau_circuits import CircuitTracer
 
-tracer = CircuitTracer.from_pretrained("<pasta local ou repo do HF>")
+tracer = CircuitTracer.from_pretrained("digosanches/bertimbau-clt")
 graph = tracer.attribute("A capital da França é [MASK].", target="Paris")
 graph.save_html("paris.html")   # abre sem servidor e sem internet
 ```
@@ -60,7 +60,7 @@ pip install -e .
 Usar transcoders prontos funciona em CPU. O treino foi feito em uma RTX 5070 Ti (16 GB).
 
 <!-- PESOS:INICIO -->
-**Pesos:** ainda não publicados no Hugging Face Hub. Por enquanto, treine com `bash scripts/train_all.sh` e passe a pasta `runs/base/ckpt` para `CircuitTracer.from_pretrained`. A pasta pronta para publicação, com model card, sai de `python scripts/export_hub.py --clt runs/base/ckpt --plt runs/base_plt/ckpt`.
+**Pesos prontos:** [`digosanches/bertimbau-clt`](https://huggingface.co/digosanches/bertimbau-clt) no Hugging Face Hub. Use `CircuitTracer.from_pretrained("digosanches/bertimbau-clt")`.
 <!-- PESOS:FIM -->
 
 ## Métricas

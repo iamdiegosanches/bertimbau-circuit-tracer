@@ -26,7 +26,7 @@ def link(src: Path, dst: Path) -> None:
         shutil.copy(src, dst)
 
 
-def card(M: dict, I: dict | None, has_plt: bool) -> str:
+def card(M: dict, I: dict | None, has_plt: bool, repo: str = "<este repositório>") -> str:
     clt = M["modelos"]["CLT"]
     f, base = clt["troca_das_mlps_sem_erro"], M["baseline_media"]
     tokens = f"{clt['tokens_de_treino'] / 1e6:.0f} milhões" if clt["tokens_de_treino"] else "?"
@@ -59,7 +59,7 @@ Transcoder treinado sobre as 12 MLPs do [BERTimbau base](https://huggingface.co/
 ```python
 from bertimbau_circuits import CircuitTracer
 
-tracer = CircuitTracer.from_pretrained("<este repositório>")
+tracer = CircuitTracer.from_pretrained("{repo}")
 graph = tracer.attribute("A capital da França é [MASK].", target="Paris")
 graph.save_html("paris.html")
 ```
@@ -107,6 +107,7 @@ def main() -> None:
     ap.add_argument("--plt", default=None)
     ap.add_argument("--out", default="export/hub")
     ap.add_argument("--data", default="docs/data")
+    ap.add_argument("--repo", default="<este repositório>", help="nome do repositório no Hub, para o exemplo do model card")
     a = ap.parse_args()
     out = Path(a.out)
     M = json.loads((Path(a.data) / "metrics.json").read_text())
@@ -123,7 +124,7 @@ def main() -> None:
     if a.plt:
         for name in FILES[:2]:
             link(Path(a.plt) / name, out / "plt" / name)
-    (out / "README.md").write_text(card(M, I, bool(a.plt)))
+    (out / "README.md").write_text(card(M, I, bool(a.plt), a.repo))
     (out / "metrics.json").write_text(json.dumps(M, indent=2, ensure_ascii=False))
     total = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"{out}: {total / 1e9:.2f} GB em {sum(1 for f in out.rglob('*') if f.is_file())} arquivos (hard links). Nada foi publicado.")

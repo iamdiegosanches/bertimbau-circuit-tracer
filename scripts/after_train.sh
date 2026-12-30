@@ -34,10 +34,10 @@ PORT=8739
 $PY -m http.server $PORT --bind 127.0.0.1 --directory docs > /dev/null 2>&1 &
 SRV=$!
 sleep 2
-step "telas: computador, claro" $PY scripts/shot.py http://127.0.0.1:$PORT/ logs/shots/final_1280_claro.png --width 1280 --height 900
-step "telas: computador, escuro" $PY scripts/shot.py http://127.0.0.1:$PORT/ logs/shots/final_1280_escuro.png --width 1280 --height 900 --dark
-step "telas: celular, claro" $PY scripts/shot.py http://127.0.0.1:$PORT/ logs/shots/final_360_claro.png --width 360 --height 780
-step "telas: celular, escuro" $PY scripts/shot.py http://127.0.0.1:$PORT/ logs/shots/final_360_escuro.png --width 360 --height 780 --dark
+step "telas: computador, claro" $PY scripts/shot.py http://127.0.0.1:$PORT/?lang=pt logs/shots/final_1280_claro.png --width 1280 --height 900
+step "telas: computador, escuro" $PY scripts/shot.py http://127.0.0.1:$PORT/?lang=pt logs/shots/final_1280_escuro.png --width 1280 --height 900 --dark
+step "telas: celular, claro" $PY scripts/shot.py http://127.0.0.1:$PORT/?lang=pt logs/shots/final_360_claro.png --width 360 --height 780
+step "telas: celular, escuro" $PY scripts/shot.py http://127.0.0.1:$PORT/?lang=pt logs/shots/final_360_escuro.png --width 360 --height 780 --dark
 kill $SRV
 step "smoke test local (não é resultado)" $PY -u scripts/smoke.py
 step "testes" $PY -m pytest -q
