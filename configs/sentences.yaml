@@ -1,0 +1,40 @@
+# Frases usadas na demonstração, no experimento de intervenção e na mídia.
+# O alvo de cada frase é a previsão mais provável do BERTimbau (calculada na hora).
+seed: 0
+
+# Aparecem no site, nesta ordem. A primeira é a do topo do README.
+demo:
+  - "A capital da França é [MASK]."
+  - "Tinha uma pedra no meio do [MASK]."
+  - "O contrário de quente é [MASK]."
+  - "Segunda, terça, quarta, quinta e [MASK]."
+  - "A capital da Argentina é [MASK]."   # aqui o BERTimbau erra a resposta
+
+# Experimento de intervenção (inclui as de cima).
+experimento:
+  - "A capital da França é [MASK]."
+  - "A capital do Brasil é [MASK]."
+  - "A capital de Portugal é [MASK]."
+  - "A capital da Argentina é [MASK]."
+  - "Tinha uma pedra no meio do [MASK]."
+  - "O contrário de quente é [MASK]."
+  - "O contrário de alto é [MASK]."
+  - "O oposto de dia é [MASK]."
+  - "O Sol nasce no leste e se põe no [MASK]."
+  - "O médico pediu um exame de [MASK] para o paciente."
+  - "Pelé foi um grande jogador de [MASK]."
+  - "O rio Amazonas fica na América do [MASK]."
+  - "O Brasil foi colônia de [MASK]."
+  - "O dia tem vinte e quatro [MASK]."
+  - "A semana tem sete [MASK]."
+  - "O avião pousou no [MASK] de Lisboa."
+  - "Segunda, terça, quarta, quinta e [MASK]."
+  - "Janeiro, fevereiro, março e [MASK]."
+  - "O cachorro é o melhor amigo do [MASK]."
+  - "A Lua gira em torno da [MASK]."
+  - "Para abrir a porta é preciso uma [MASK]."
+  - "Ela não foi trabalhar porque estava [MASK]."
+  - "O filme não foi bom, foi [MASK]."
+  - "Um, dois, três, [MASK]."
+  - "O gato bebeu todo o [MASK] da tigela."
+  - "O maior país da América do Sul é o [MASK]."

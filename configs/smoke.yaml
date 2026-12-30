@@ -1,0 +1,17 @@
+# SMOKE TEST: não é resultado. CLT de 2 camadas (0 e 1), treino curto.
+layers: [0, 1]
+d_features: 1536
+k: 32
+cross_layer: true
+n_val_docs: 50
+buffer_tokens: 100000
+total_tokens: 1228800   # 600 passos
+batch_tokens: 2048
+warmup_steps: 50
+dead_tokens: 200000
+log_every: 50
+eval_every: 100
+ckpt_every: 100
+out_dir: runs/smoke
+seed: 0
+smoke: true

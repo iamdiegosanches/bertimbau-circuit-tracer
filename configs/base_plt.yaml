@@ -1,0 +1,17 @@
+# PLT de comparação: mesmo d_features, k e tokens do CLT, só com W_dec[s→s] (12 decoders).
+layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+d_features: 6144
+k: 32
+cross_layer: false
+n_val_docs: 200
+buffer_tokens: 300000
+total_tokens: 100000000
+batch_tokens: 4096
+lr: 0.0004
+warmup_steps: 500
+dead_tokens: 2000000
+log_every: 50
+eval_every: 1000
+ckpt_every: 2500
+out_dir: runs/base_plt
+seed: 0

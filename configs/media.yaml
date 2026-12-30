@@ -1,0 +1,12 @@
+# Mídia do README. Tudo sai de `python scripts/make_media.py`.
+# Os grafos, as intervenções e as métricas vêm dos JSON de docs/data/, que registram
+# checkpoint, seed e comando de quem os gerou (scripts/build_site.py, intervention_experiment.py, evaluate.py).
+checkpoint: runs/base/ckpt
+seed: 0
+dados: docs/data
+saida: assets
+frase_hero: 0        # índice em graphs.json (configs/sentences.yaml, lista "demo")
+frase_texto: 0
+frase_intervencao: 0
+fps: 10
+largura: 800

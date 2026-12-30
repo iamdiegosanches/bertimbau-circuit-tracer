@@ -1,0 +1,53 @@
+{
+  "gerado_em": "2026-12-30 04:48:09",
+  "config": {
+    "checkpoint": "runs/base/ckpt",
+    "seed": 0,
+    "dados": "docs/data",
+    "saida": "assets",
+    "frase_hero": 0,
+    "frase_texto": 0,
+    "frase_intervencao": 0,
+    "fps": 10,
+    "largura": 800
+  },
+  "smoke": false,
+  "arquivos": [
+    {
+      "arquivo": "hero.gif",
+      "quadros": 115,
+      "segundos": 11.5,
+      "MB": 0.58
+    },
+    {
+      "arquivo": "texto.gif",
+      "quadros": 130,
+      "segundos": 13.0,
+      "MB": 0.86
+    },
+    {
+      "arquivo": "intervencao.gif",
+      "quadros": 99,
+      "segundos": 9.9,
+      "MB": 0.06
+    },
+    {
+      "arquivo": "clt.gif",
+      "quadros": 82,
+      "segundos": 8.2,
+      "MB": 0.15
+    },
+    {
+      "arquivo": "metricas-claro.png",
+      "MB": 0.21
+    },
+    {
+      "arquivo": "metricas-escuro.png",
+      "MB": 0.22
+    },
+    {
+      "arquivo": "social.png",
+      "MB": 0.21
+    }
+  ]
+}

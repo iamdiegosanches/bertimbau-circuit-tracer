@@ -1,0 +1,18 @@
+# Piloto: CLT nas 12 camadas com d_features reduzido e poucos tokens.
+# Serve para medir velocidade e pico de VRAM. Não é resultado do projeto.
+layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+d_features: 1536
+k: 32
+cross_layer: true
+n_val_docs: 100
+buffer_tokens: 200000
+total_tokens: 2048000   # 500 passos
+batch_tokens: 4096
+warmup_steps: 50
+dead_tokens: 500000
+log_every: 25
+eval_every: 250
+ckpt_every: 250
+out_dir: runs/pilot
+seed: 0
+smoke: true
